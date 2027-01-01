@@ -1,0 +1,13 @@
+Finite Verdict, Copyright (c) 2027 Finite Verdict contributors.
+
+Upstream project: ML4SCI/DeepLense-AI-Scientist
+Copyright (c) 2026 Pranath Reddy Kumbam
+MIT License, see LICENSE.
+Report: https://github.com/ML4SCI/DeepLense-AI-Scientist/issues/1365
+Source: https://github.com/ML4SCI/DeepLense-AI-Scientist/blob/a23a3243d0016e86f749d4acdd31c7f825c86ae0/src/dlens/tools/_torch_backends.py
+License: https://github.com/ML4SCI/DeepLense-AI-Scientist/blob/a23a3243d0016e86f749d4acdd31c7f825c86ae0/LICENSE
+
+finite-output.patch adds checks before a numeric inference result is scored.
+replay.py exercises reviewed scoring blocks of a separately supplied pinned
+source file using synthetic arrays. The independent JSON Lines evaluator
+does not require the upstream project. No affiliation or endorsement is implied.

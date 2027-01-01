@@ -1,0 +1,5 @@
+{"classes":["oak","elm","ash"],"kind":"logits"}
+{"id":"s1","label":"oak","values":[9,2,0]}
+{"id":"s2","label":"elm","values":[1,3,2]}
+{"id":"s3","label":"ash","values":[5,5,0]}
+{"id":"s4","label":"oak","values":[3,0,1]}

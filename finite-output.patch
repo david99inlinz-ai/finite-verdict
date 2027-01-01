@@ -1,0 +1,47 @@
+--- a/src/dlens/tools/_torch_backends.py
++++ b/src/dlens/tools/_torch_backends.py
+@@ -819,6 +819,16 @@
+             )
+         arch = ArchitectureSpec(**ckpt["architecture"])
++        if arch.num_classes is not None and arch.num_classes != dataset.num_classes:
++            raise ValueError("Checkpoint and dataset class counts differ")
++        mean, std = ckpt["mean"], ckpt["std"]
++        if not (np.isfinite(mean) and np.isfinite(std) and std > 0):
++            raise ValueError("Invalid normalization statistics")
++        if any(
++            isinstance(value, torch.Tensor) and not torch.isfinite(value).all().item()
++            for value in ckpt["state_dict"].values()
++        ):
++            raise ValueError("Non-finite model state")
+         _validate_input_shape(arch, dataset)
+         model = _build_resnet(arch, dropout=ckpt.get("dropout", 0.0)).to(device)
+         model.load_state_dict(ckpt["state_dict"])
+         model.eval()
+@@ -825,11 +835,21 @@
+ 
+         x, y = _load_images(dataset)
+-        x = _normalize_images(x, ckpt["mean"], ckpt["std"])
+-        probs_all: list[np.ndarray] = []
+-        with torch.no_grad():
+-            for i in range(0, len(x), 256):
+-                xb = torch.from_numpy(x[i : i + 256]).to(device)
+-                probs_all.append(torch.softmax(model(xb), dim=1).cpu().numpy())
++        x = _normalize_images(x, mean, std)
++        if not np.isfinite(x).all():
++            raise ValueError("Non-finite normalized input")
++        probs_all: list[np.ndarray] = []
++        with torch.no_grad():
++            for i in range(0, len(x), 256):
++                xb = torch.from_numpy(x[i : i + 256]).to(device)
++                logits = model(xb)
++                if logits.shape != (len(xb), dataset.num_classes):
++                    raise ValueError("Unexpected output dimensions")
++                if not torch.isfinite(logits).all().item():
++                    raise ValueError("Non-finite model output")
++                batch = torch.softmax(logits, dim=1).cpu().numpy()
++                if not np.isfinite(batch).all():
++                    raise ValueError("Non-finite probabilities")
++                probs_all.append(batch)
+         probs = np.concatenate(probs_all)
+         preds = probs.argmax(1)
+         return InferResult(
